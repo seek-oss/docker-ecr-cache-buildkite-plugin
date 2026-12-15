@@ -325,6 +325,38 @@ steps:
           skip-pull-from-cache: true
 ```
 
+### Using the image as a cache source for other builds
+
+> [!NOTE]
+> This experimental feature was added in **seek-oss/docker-ecr-cache#v3.1.0** and is subject to change in future versions.
+
+BuildKit's default `docker` driver can only read inline cache metadata; without it, `--cache-from` pulls the image but still re-runs every layer.
+Images built by this plugin embed [inline cache metadata] by default so downstream builds can reuse their layers via `--cache-from`.
+
+For example, to reuse layers in the [Docker ECR Publish] plugin:
+
+```yaml
+steps:
+  - plugins:
+      - seek-oss/docker-ecr-publish#v2.4.0:
+          cache-from: ecr://build-cache/my-org/my-pipeline
+          ecr-name: my-repo
+```
+
+Set `disable-cache-metadata: true` to opt out of embedding the metadata:
+
+```yaml
+steps:
+  - command: echo wow
+    plugins:
+      - seek-oss/docker-ecr-cache#v3.0.0:
+          disable-cache-metadata: true
+      - docker#v5.10.0
+```
+
+[Docker ECR Publish]: https://github.com/seek-oss/docker-ecr-publish-buildkite-plugin
+[inline cache metadata]: https://docs.docker.com/build/cache/backends/inline/
+
 ### AWS ECR specific configuration
 
 #### Specifying an ECR repository name
